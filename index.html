@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portal SAS Kelas 8 — Haykal Putra Ramadhan & Tim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #07090e;
+      color: #f8fafc;
+      transition: background-color 0.7s ease, color 0.5s ease;
+    }
+
+    /* Background Image Layer (File Lokal pp.jpg dengan fallback gradient elegan) */
+    #global-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -30;
+      background-color: #090b10;
+      background-image: 
+        url('pp.jpg'),
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.2), transparent 50%),
+        linear-gradient(135deg, #090c15 0%, #111827 50%, #05070a 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      transition: filter 0.8s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Overlay Dinamis untuk Mode Malam / Terang / Cuaca */
+    #theme-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -20;
+      pointer-events: none;
+      transition: background 0.8s ease, backdrop-filter 0.8s ease;
+    }
+
+    /* Dark Mode Overlay (Malam) */
+    body.mode-dark #theme-overlay {
+      background: radial-gradient(circle at top, rgba(10, 14, 26, 0.62) 0%, rgba(4, 6, 12, 0.86) 100%);
+    }
+
+    /* Light Mode Overlay (Terang / Cerah) */
+    body.mode-light #theme-overlay {
+      background: linear-gradient(180deg, rgba(241, 245, 249, 0.52) 0%, rgba(226, 232, 240, 0.68) 100%);
+    }
+
+    /* Efek Bintang Malam (aktif di Mode Gelap) */
+    #stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -18;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      background-image: 
+        radial-gradient(1.5px 1.5px at 15% 25%, rgba(255,255,255,0.8) 50%, transparent 100%),
+        radial-gradient(1px 1px at 35% 15%, rgba(255,255,255,0.6) 50%, transparent 100%),
+        radial-gradient(2px 2px at 65% 30%, rgba(186,230,253,0.85) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 82% 18%, rgba(255,255,255,0.75) 50%, transparent 100%),
+        radial-gradient(1px 1px at 48% 42%, rgba(255,255,255,0.5) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 22% 65%, rgba(255,255,255,0.6) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 70%, rgba(255,255,255,0.7) 50%, transparent 100%);
+    }
+    body.mode-dark #stars-layer {
+      opacity: 0.85;
+    }
+
+    /* Efek Cahaya Matahari Cerah (aktif di Cuaca Cerah) */
+    #sun-glow {
+      position: fixed;
+      top: -15%;
+      right: -10%;
+      width: 55vw;
+      height: 55vw;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.25) 0%, rgba(251, 146, 60, 0.08) 45%, transparent 70%);
+      z-index: -17;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    body.weather-sunny #sun-glow {
+      opacity: 1;
+    }
+
+    /* Canvas Hujan & Petir */
+    #weather-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -10;
+      pointer-events: none;
+    }
+
+    #lightning-flash {
+      position: fixed;
+      inset: 0;
+      z-index: -9;
+      background: rgba(224, 242, 254, 0.78);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.08s ease-out;
+    }
+
+    /* ========================================================
+       IPHONE DARK LIQUID GLASS ARCHITECTURE
+       ======================================================== */
+    .liquid-glass {
+      background: rgba(16, 19, 28, 0.56);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.05);
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.mode-light .liquid-glass {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 
+        0 20px 45px rgba(15, 23, 42, 0.12),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+      color: #0f172a;
+    }
+
+    .liquid-glass-card {
+      background: rgba(18, 21, 32, 0.52);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 
+        0 12px 32px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease, border-color 0.4s ease;
+    }
+
+    .liquid-glass-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(24, 28, 42, 0.65);
+    }
+
+    body.mode-light .liquid-glass-card {
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 
+        0 10px 28px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+    }
+
+    body.mode-light .liquid-glass-card:hover {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .liquid-pill {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.25s ease;
+    }
+
+    .liquid-pill:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    body.mode-light .liquid-pill {
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      color: #1e293b;
+    }
+
+    .liquid-btn-primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(99, 102, 241, 0.45));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 
+        0 10px 30px rgba(56, 189, 248, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .liquid-btn-primary:hover {
+      transform: scale(1.03);
+      box-shadow: 
+        0 14px 36px rgba(56, 189, 248, 0.4),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .liquid-btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Animasi Getar Password Salah */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      15%, 55%, 85% { transform: translateX(-10px); }
+      35%, 70% { transform: translateX(10px); }
+    }
+    .animate-shake {
+      animation: shakeError 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Animasi Transisi Masuk Cinematic */
+    @keyframes cinematicEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(1.06) translateY(28px);
+        filter: blur(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0px);
+      }
+    }
+    .cinematic-enter {
+      animation: cinematicEntrance 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Transisi Lambat Kata-Kata Sad */
+    .sad-quote-text {
+      transition: opacity 2.2s ease-in-out, transform 2.2s ease-in-out, filter 2s ease-in-out;
+    }
+    .sad-quote-hidden {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      filter: blur(6px);
+    }
+    .sad-quote-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.15);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+  </style>
+</head>
+<body class="mode-dark weather-clear min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Background Utama (File Lokal pp.jpg) -->
+  <div id="global-bg"></div>
+  <div id="theme-overlay"></div>
+  <div id="stars-layer"></div>
+  <div id="sun-glow"></div>
+  <canvas id="weather-canvas"></canvas>
+  <div id="lightning-flash"></div>
+
+  <!-- Audio Pemutar Lagu Lokal (Looping & Tidak Bisa Dihentikan) -->
+  <audio id="bg-music" src="lagu.mp3" loop preload="auto"></audio>
+
+  <!-- =====================================================================
+       PANEL KONTROL MENGAMBANG DI ATAS (15 LAGU + MODE MALAM/TERANG + CUACA)
+       Bisa dibuka dan ditutup agar tidak menghalangi penglihatan
+       ===================================================================== -->
+  <div id="top-control-wrapper" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-3xl flex flex-col items-center">
+    <!-- Tombol Toggle Buka / Tutup Panel -->
+    <button id="toggle-control-btn" onclick="toggleControlPanel()" class="liquid-glass px-4 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wide shadow-lg hover:scale-105 active:scale-95 transition-all">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span id="toggle-control-label">Buka Kontrol Lagu & Cuaca</span>
+      <svg id="toggle-chevron" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+
+    <!-- Isi Panel Kontrol (Collapsible) -->
+    <div id="control-panel-body" class="hidden w-full mt-2.5 liquid-glass rounded-3xl p-4 sm:p-5 shadow-2xl border border-white/20">
+      <div class="flex flex-col gap-4">
+        
+        <!-- Baris 1: Mode Tema (Gelap/Terang) & Cuaca (Hujan/Cerah) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Mode Tema -->
+          <div class="rounded-2xl p-3 bg-black/20 dark:bg-white/5 border border-white/10">
+            <p class="text-[11px] uppercase tracking-wider opacity-70 font-semibold mb-2">Mode Suasana Latar</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setThemeMode('dark')" id="btn-mode-dark" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-sky-500/30 border border-sky-400/50 text-white shadow-sm transition">
+                <span>🌙</span> Mode Gelap
+              </button>
+              <button onclick="setThemeMode('light')" id="btn-mode-light" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-white/10 border border-white/15 hover:bg-white/20 transition">
+                <span>☀️</span> Mode Terang
+              </button>
+            </div>
+          </div>
+
+          <!-- Efek Cuaca -->
+          <div class="rounded-2xl p-3 bg-black/20 dark:bg-white/5 border border-white/10">
+            <p class="text-[11px] uppercase tracking-wider opacity-70 font-semibold mb-2">Efek Cuaca Layar</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setWeather('rain')" id="btn-weather-rain" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-white/10 border border-white/15 hover:bg-white/20 transition">
+                <span>⛈️</span> Cuaca Hujan
+              </button>
+              <button onclick="setWeather('sunny')" id="btn-weather-sunny" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-amber-500/30 border border-amber-400/50 shadow-sm transition">
+                <span>🌤️</span> Cuaca Cerah
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 2: 15 Pilihan Lagu Lokal (Berputar Terus & Tidak Bisa Dihentikan) -->
+        <div class="rounded-2xl p-3 bg-black/20 dark:bg-white/5 border border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] uppercase tracking-wider opacity-75 font-semibold flex items-center gap-1.5">
+              <span>🎵</span> Pilih 15 Lagu Lokal (Non-Stop Loop)
+            </p>
+            <span id="current-song-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/40 font-medium">
+              Aktif: Lagu 1 (lagu.mp3)
+            </span>
+          </div>
+          <div id="song-buttons-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 max-h-36 overflow-y-auto pr-1">
+            <!-- Diisi otomatis via JavaScript untuk Lagu 1 - 15 -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TAHAP 1: MENU UTAMA (MAIN SCREEN)
+       ===================================================================== -->
+  <section id="screen-main" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="liquid-glass w-full max-w-2xl rounded-[2.25rem] p-6 sm:p-10 text-center relative overflow-hidden">
+      <!-- Dekorasi kilau kaca atas -->
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-40 bg-sky-400/20 blur-3xl pointer-events-none"></div>
+
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full liquid-pill text-xs font-medium tracking-wider uppercase text-sky-300 mb-5">
+        <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+        Portal Rahasia SAS Kelas 8
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug capitalize bg-gradient-to-br from-white via-slate-100 to-sky-200 bg-clip-text text-transparent mb-3">
+        di buat oleh haykal putra ramadhan dan timnya
+      </h1>
+
+      <p class="text-xs sm:text-sm text-slate-300/85 max-w-md mx-auto mb-7 leading-relaxed">
+        Akses eksklusif rangkuman kisi-kisi &amp; panduan jawaban SAS Ganjil Prakarya dan Bahasa Inggris Kelas 8.
+      </p>
+
+      <!-- Daftar Teman yang Dipercayai Haykal -->
+      <div class="mb-8">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-slate-400 font-semibold mb-3.5">
+          Tim &amp; Teman Terpercaya Haykal
+        </p>
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-2.5">
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Adi</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Arip</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Angel</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Jeremi</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Firjani</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Azzam</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Daffa</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Ragil</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Mirza</span>
+          <span class="liquid-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white/95">Rivan</span>
+        </div>
+      </div>
+
+      <!-- Tombol Buka Jawaban -->
+      <button onclick="openPasswordModal()" class="liquid-btn-primary w-full sm:w-auto px-9 py-4 rounded-2xl font-bold text-base sm:text-lg text-white tracking-wide inline-flex items-center justify-center gap-3 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        Buka Jawaban
+      </button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODAL INPUT PASSWORD (TANPA MEMBOCORKAN PASSWORD)
+       ===================================================================== -->
+  <div id="password-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+    <div id="password-box" class="liquid-glass w-full max-w-md rounded-[2rem] p-6 sm:p-8 text-center relative">
+      <button onclick="closePasswordModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full liquid-pill flex items-center justify-center text-slate-300 hover:text-white">
+        ✕
+      </button>
+
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-2xl">
+        🔐
+      </div>
+
+      <h2 class="text-xl sm:text-2xl font-bold text-white mb-1.5">Verifikasi Akses</h2>
+      <p class="text-xs sm:text-sm text-slate-300/80 mb-5">
+        Masukkan kode rahasia untuk membuka kunci halaman jawaban.
+      </p>
+
+      <form onsubmit="verifyPassword(event)" class="space-y-4">
+        <input 
+          type="password" 
+          id="password-input" 
+          autocomplete="off"
+          placeholder="Ketik password di sini..." 
+          class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-white/20 text-white placeholder-slate-400 text-center font-semibold tracking-widest focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/30 transition"
+        />
+
+        <!-- Pesan Error Khusus Jika Password Salah -->
+        <div id="password-error" class="hidden p-3.5 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs sm:text-sm font-semibold leading-relaxed">
+          Yaaaa kasihan gk tau paswordnya pasti kepengen lihat jawabannya
+        </div>
+
+        <button type="submit" class="liquid-btn-primary w-full py-3.5 rounded-2xl font-bold text-white text-sm sm:text-base tracking-wide cursor-pointer">
+          Masuk Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TAHAP 2: LOADING 30 DETIK DENGAN VIDEO LOKAL (intro.mp4) BERSUARA
+       ===================================================================== -->
+  <section id="screen-loading" class="hidden fixed inset-0 z-40 bg-black flex flex-col items-center justify-between p-6 overflow-hidden">
+    <!-- Video Background Lokal -->
+    <video id="intro-video" src="intro.mp4" playsinline class="absolute inset-0 w-full h-full object-cover z-0"></video>
+    
+    <!-- Gradient Vignette agar teks tetap jelas terbaca -->
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/60 z-10 pointer-events-none"></div>
+
+    <!-- Header Timer Loading -->
+    <div class="relative z-20 w-full max-w-xl flex items-center justify-between liquid-glass px-5 py-3 rounded-full">
+      <span class="text-xs font-medium text-slate-200 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping"></span>
+        Sinkronisasi Sistem...
+      </span>
+      <span id="loading-timer-text" class="text-xs sm:text-sm font-bold text-sky-300 tabular-nums">
+        30 detik
+      </span>
+    </div>
+
+    <!-- Bagian Bawah: Muncul setelah 8 detik berjalan ("memuat web" + tombol Skip) -->
+    <div id="loading-after-8s" class="hidden relative z-20 flex flex-col items-center text-center mb-6 animate-fade-in">
+      <div class="liquid-glass px-7 py-5 rounded-3xl flex flex-col items-center gap-4 max-w-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-5 h-5 border-2 border-sky-400 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-base sm:text-lg font-bold tracking-wider uppercase text-white">
+            memuat web
+          </p>
+        </div>
+        <button onclick="finishLoadingPhase()" class="liquid-btn-primary px-7 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white tracking-wide flex items-center gap-2 cursor-pointer">
+          <span>Skip</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       TAHAP 3: LAYAR KATA-KATA SAD (BERUBAH LAMBAT + MUSIK NON-STOP)
+       ===================================================================== -->
+  <section id="screen-sad" class="hidden min-h-screen flex flex-col items-center justify-center p-5 sm:p-8 text-center relative z-30">
+    <div class="liquid-glass w-full max-w-2xl rounded-[2.5rem] p-8 sm:p-12 flex flex-col items-center justify-center min-h-[340px]">
+      <span class="text-xs uppercase tracking-[0.25em] text-sky-300/80 font-semibold mb-6">
+        Catatan Hati
+      </span>
+
+      <!-- Teks Kata-Kata Sad yang berganti lambat -->
+      <div class="min-h-[130px] flex items-center justify-center px-2">
+        <p id="sad-quote-display" class="sad-quote-text sad-quote-visible font-serif italic text-xl sm:text-3xl leading-relaxed text-white/95">
+          "Ada orang yang pura-pura tertawa paling keras di kelas, padahal di kepalanya penuh dengan hal yang tak pernah berani ia ceritakan."
+        </p>
+      </div>
+
+      <!-- Indikator Titik Kata-Kata -->
+      <div id="sad-dots" class="flex items-center gap-2 mt-6 mb-8"></div>
+
+      <!-- Tombol Skip tepat di bawah kata-kata sad -->
+      <button onclick="enterAnswersCinematic()" class="liquid-pill px-8 py-3 rounded-full text-xs sm:text-sm font-semibold text-white tracking-wider uppercase hover:bg-white/25 transition flex items-center gap-2 cursor-pointer">
+        <span>Skip ke Jawaban</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       TAHAP 4: HALAMAN JAWABAN SAS KELAS 8 (CINEMATIC + LIQUID GLASS)
+       ===================================================================== -->
+  <main id="screen-answers" class="hidden min-h-screen pt-20 pb-16 px-4 sm:px-8 max-w-6xl mx-auto relative z-20">
+    <!-- Header Halaman Jawaban -->
+    <header class="liquid-glass rounded-[2rem] p-6 sm:p-8 mb-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-[11px] font-semibold text-sky-300 mb-2">
+          <span>✨</span> Kisi-Kisi &amp; Pembahasan Lengkap • Tahun Pelajaran 2026
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          Bank Jawaban SAS Ganjil Kelas 8
+        </h1>
+        <p class="text-xs sm:text-sm opacity-75 mt-1">
+          Disusun oleh Haykal Putra Ramadhan &amp; Tim • Prakarya (50 Soal) &amp; Bahasa Inggris (40 Soal)
+        </p>
+      </div>
+
+      <!-- Pencarian Cepat -->
+      <div class="w-full sm:w-72">
+        <input 
+          type="text" 
+          id="search-input" 
+          oninput="renderQuestions()" 
+          placeholder="Cari nomor atau materi..." 
+          class="w-full px-4 py-3 rounded-2xl bg-black/25 dark:bg-white/10 border border-white/20 text-sm placeholder-current/50 focus:outline-none focus:border-sky-400 transition"
+        />
+      </div>
+    </header>
+
+    <!-- Tab Mata Pelajaran -->
+    <div class="flex flex-wrap items-center gap-3 mb-6">
+      <button onclick="switchSubject('prakarya')" id="tab-prakarya" class="liquid-btn-primary px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white flex items-center gap-2 cursor-pointer">
+        <span>🏺</span> Prakarya Kelas 8 (50 Nomor)
+      </button>
+      <button onclick="switchSubject('inggris')" id="tab-inggris" class="liquid-glass px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-white/15 cursor-pointer">
+        <span>📘</span> Bahasa Inggris Kelas 8 (40 Nomor)
+      </button>
+    </div>
+
+    <!-- Daftar Kartu Jawaban Liquid Glass -->
+    <div id="questions-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      <!-- Dirender secara dinamis oleh JavaScript -->
+    </div>
+  </main>
+
+  <script>
+    /* =========================================================================
+       DATA LENGKAP KISI-KISI & JAWABAN PRAKARYA (50 NOMOR) & BAHASA INGGRIS (40 NOMOR)
+       ========================================================================= */
+    const prakaryaData = [
+      { no: 1, materi: "Bahan Lunak Alam & Buatan", indikator: "Memahami jenis bahan lunak alam", jawaban: "Bahan lunak alam adalah bahan lunak yang diperoleh dari alam sekitar dan cara pengolahannya secara alami tanpa dicampur bahan buatan. Contohnya: tanah liat, kulit, getah nyatu, bubur tisu, dan flour clay." },
+      { no: 2, materi: "Bahan Lunak Alam & Buatan", indikator: "Memahami jenis clay", jawaban: "Jenis-jenis clay meliputi: Clay Tepung (Flour Clay), Clay Plastisin (Polymer/Paraffin Clay), Paper Clay (bubur kertas), Jumping Clay (ringan & elastis), dan Tanah Liat (Natural Clay)." },
+      { no: 3, materi: "Bahan Lunak Alam & Buatan", indikator: "Menunjukkan bahan lunak pada gambar", jawaban: "Perhatikan tekstur karya pada gambar: jika terbuat dari tanah liat/keramik (guci, kendi), flour clay (gantungan kunci warna-warni), atau sabun ukir/lilin hias, maka termasuk kerajinan bahan lunak." },
+      { no: 4, materi: "Bahan Lunak Alam & Buatan", indikator: "Memahami bahan dasar dari clay plastisin", jawaban: "Clay plastisin terbuat dari bahan dasar lilin (wax/parafin), minyak mineral, kalsium karbonat (kapur), dan pigmen pewarna sehingga bersifat lentur, tidak mudah mengering di udara terbuka, dan mudah dibentuk ulang." },
+      { no: 5, materi: "Bahan Lunak Alam & Buatan", indikator: "Memahami macam-macam teknik pembuatan kerajinan bahan lunak", jawaban: "Teknik pembuatan kerajinan bahan lunak antara lain: Teknik Pijit Tekan (Pinching), Teknik Pilin (Coil), Teknik Lempengan (Slab), Teknik Cetak (Cor/Tuang), Teknik Putar (Throwing), dan Teknik Mengukir/Butsir." },
+      { no: 6, materi: "Bahan Lunak Alam & Buatan", indikator: "Memahami salah satu bahan dasar clay", jawaban: "Pada Flour Clay, bahan dasarnya adalah tepung terigu, tepung tapioka, tepung sagu, lem putih (PVAc), dan pewarna makanan. Sedangkan Polymer Clay berbahan dasar PVC (polivinil klorida) dan plasticizer." },
+      { no: 7, materi: "Bahan Lunak Alam & Buatan", indikator: "Memahami prinsip dalam membuat kerajinan", jawaban: "Prinsip pembuatan kerajinan bahan lunak meliputi: 1) Keterampilan tangan, 2) Keterampilan teknik, dan 3) Kedaerahan/tradisional (mengangkat nilai budaya lokal)." },
+      { no: 8, materi: "Bahan Lunak Alam & Buatan", indikator: "Memahami prinsip dalam membuat kerajinan dari gambar", jawaban: "Jika gambar menampilkan kerajinan khas daerah (misalnya keramik Kasongan atau getah nyatu Kalimantan), prinsip utamanya adalah kedaerahan/tradisional serta kelengkapan busana/benda pakai." },
+      { no: 9, materi: "Bahan Lunak Alam & Buatan", indikator: "Memahami bahan dasar kerajinan pada gambar", jawaban: "Identifikasi bahan dasarnya sesuai wujud karya: patung/vas gerabah berbahan tanah liat; bunga hias sabun berbahan sabun batangan; gantungan miniatur berbahan flour clay atau polymer clay." },
+      { no: 10, materi: "Bahan Lunak Alam & Buatan", indikator: "Profil Pelajar Pancasila yang linear terhadap karya kerajinan", jawaban: "Dimensi Profil Pelajar Pancasila yang paling selaras dalam berkarya kerajinan adalah: Kreatif (menghasilkan gagasan & karya orisinal), Mandiri, Bernalar Kritis, dan Berkebinekaan Global (menghargai budaya)." },
+      { no: 11, materi: "Bahan Lunak Alam & Buatan", indikator: "Manfaat tanah liat selain untuk bahan kerajinan", jawaban: "Selain untuk gerabah/keramik, tanah liat (bentonit/kaolin) bermanfaat untuk bahan pembuatan batu bata & genteng, masker kecantikan/perawatan kulit, penjernih minyak/air, dan media tanam." },
+      { no: 12, materi: "Bahan Lunak Alam & Buatan", indikator: "Jenis getah Indonesia yang berada pada salah satu provinsi", jawaban: "Getah Nyatu berasal dari pohon nyatu yang banyak tumbuh di Provinsi Kalimantan Tengah (dan sebagian Kalimantan Barat). Getah ini dipanaskan agar lunak lalu dibentuk menjadi perahu naga atau patung khas Dayak." },
+      { no: 13, materi: "Bahan Lunak Alam & Buatan", indikator: "Bahan utama lilin pada abad ke-19", jawaban: "Pada abad ke-19 (sekitar tahun 1850-an), bahan utama pembuatan lilin beralih menggunakan Parafin (hasil penyulingan minyak bumi) dan Stearin karena lebih murah, tidak berbau menyengat, dan nyala apinya bersih." },
+      { no: 14, materi: "Bahan Lunak Alam & Buatan", indikator: "Salah satu teknik kerajinan bahan lunak buatan", jawaban: "Kerajinan bahan lunak buatan seperti lilin hias, sabun, fiberglass, dan gips umumnya dibuat dengan teknik Cetak (Tuang/Cor), Teknik Ukir/Pahat (pada sabun & lilin padat), dan Teknik Butsir." },
+      { no: 15, materi: "Bahan Lunak Alam & Buatan", indikator: "Salah satu karakteristik bahan lunak", jawaban: "Karakteristik bahan lunak: memiliki tekstur empuk, lentur, mudah dibentuk dengan tangan maupun alat sederhana, dan sebagian besar sensitif terhadap air atau suhu (misal tanah liat menyusut saat kering)." },
+      { no: 16, materi: "Bahan Lunak Alam & Buatan", indikator: "Perbedaan clay dan playdough", jawaban: "Clay umumnya mengeras permanen setelah dikeringkan di udara atau dipanggang (untuk kerajinan awet), sedangkan Playdough terbuat dari tepung, garam, air, dan minyak yang dirancang tetap lunak untuk mainan anak-anak dan tidak untuk diawetkan." },
+      { no: 17, materi: "Bahan Lunak Alam & Buatan", indikator: "Karakteristik jumping clay", jawaban: "Jumping clay memiliki karakteristik sangat ringan, lembut, tidak lengket di tangan, tidak beracun, dapat memantul seperti bola karet saat sudah kering, serta mengering secara alami di udara tanpa perlu dibakar." },
+      { no: 18, materi: "Bahan Lunak Alam & Buatan", indikator: "Jenis clay yang dipakai pada dunia industri mobil", jawaban: "Industrial Styling Clay (Auto Clay) adalah jenis clay khusus berbasis lilin/mineral yang digunakan desainer otomotif untuk membuat model/purwarupa bodi mobil skala penuh karena permukaannya bisa dihaluskan secara presisi." },
+      { no: 19, materi: "Bahan Lunak Alam & Buatan", indikator: "Karakteristik polymer clay", jawaban: "Polymer clay terbuat dari bahan sintetis PVC, tidak akan mengering pada suhu ruang biasa sehingga bisa dibentuk dalam waktu lama, dan baru mengeras permanen setelah dipanggang dalam oven bersuhu rendah (sekitar 110°C–130°C)." },
+      { no: 20, materi: "Kerajinan Perhiasan", indikator: "Salah satu teknik bahan lunak buatan", jawaban: "Teknik yang sering digunakan pada bahan lunak buatan (seperti resin/fiberglass, gips, dan lilin) adalah teknik cetak tuang (casting) menggunakan cetakan silikon." },
+      { no: 21, materi: "Kerajinan Perhiasan", indikator: "Definisi kerajinan perhiasan", jawaban: "Kerajinan perhiasan adalah karya seni kriya berbentuk benda pakai yang dirancang untuk memperindah penampilan tubuh (seperti kalung, gelang, cincin, anting, bros) yang memiliki nilai estetika sekaligus nilai jual." },
+      { no: 22, materi: "Kerajinan Perhiasan", indikator: "Karakteristik bahan perhiasan keras alam", jawaban: "Bahan keras alam untuk perhiasan (seperti batu mulia, batu akik, mutiara, kerang, kayu cendana, tulang) memiliki sifat kuat, tahan lama, tidak mudah berubah bentuk, dan memiliki corak/serat alami yang unik." },
+      { no: 23, materi: "Kerajinan Perhiasan", indikator: "Salah satu bahan buatan kerajinan perhiasan", jawaban: "Contoh bahan buatan untuk perhiasan antara lain: manik-manik akrilik/plastik, resin epoksi, kawat tembaga/monel, polymer clay, kaca sintetis, dan logam campuran." },
+      { no: 24, materi: "Kerajinan Perhiasan", indikator: "Salah satu teknik pembuatan kerajinan perhiasan", jawaban: "Teknik dalam kerajinan perhiasan meliputi: Teknik Merangkai/Meronce (beading), Teknik Lilit Kawat (wire wrapping), Teknik Pahat/Ukir logam, dan Teknik Cor/Tuang." },
+      { no: 25, materi: "Kerajinan Perhiasan", indikator: "Teknik pembuatan kerajinan perhiasan lainnya", jawaban: "Teknik Filigree (kerawang logam halus) dan Teknik Makrame (simpul tali/benang) juga merupakan teknik populer dalam pembuatan gelang, kalung, dan liontin." },
+      { no: 26, materi: "Kerajinan Perhiasan", indikator: "Memahami teknik pembuatan kerajinan dari sebuah definisi", jawaban: "Jika definisi menyebutkan 'menyusun manik-manik atau biji-bijian menggunakan tali/senar menjadi satu kesatuan', maka itu adalah Teknik Meronce. Jika 'melilitkan kawat tanpa patri/lem', itu adalah Teknik Wire Wrapping." },
+      { no: 27, materi: "Kerajinan Perhiasan", indikator: "Alat dan bahan untuk teknik wire wrapping", jawaban: "Bahan: kawat tembaga/perak/monel (berbagai ukuran) dan batu/manik-manik. Alat: tang potong (flush cutter), tang pembulat (round nose pliers), dan tang penjepit pipih (flat nose pliers)." },
+      { no: 28, materi: "Kerajinan Perhiasan", indikator: "Tahapan dalam proses pembuatan kerajinan", jawaban: "Urutan tahapan berkarya kerajinan: 1) Perencanaan (identifikasi kebutuhan & ide desain/sketsa), 2) Persiapan alat dan bahan, 3) Pelaksanaan (proses pembuatan), 4) Evaluasi & Finishing (penyelesaian akhir dan pengemasan)." },
+      { no: 29, materi: "Kerajinan Perhiasan", indikator: "Tujuan utama dari proses finishing", jawaban: "Tujuan utama finishing adalah memperindah tampilan karya, menghaluskan permukaan yang kasar, melindungi bahan dari karat/jamur/goresan, serta meningkatkan kualitas dan nilai jual produk." },
+      { no: 30, materi: "Kerajinan Perhiasan", indikator: "Memahami bahan utama perhiasan dari gambar", jawaban: "Amati kilau dan tekstur pada gambar: kilau keemasan/perak menunjukkan bahan logam (emas, perak, tembaga); butiran bulat berkilau lembut menunjukkan mutiara; tali simpul menunjukkan benang nilon/katun." },
+      { no: 31, materi: "Kerajinan Perhiasan", indikator: "Sejarah perhiasan masyarakat kuno", jawaban: "Pada masa prasejarah/kuno, manusia membuat perhiasan dari bahan alam sederhana seperti kerang, tulang hewan, gigi taring, batu-batuan, dan biji-bijian sebagai simbol status sosial, jimat pelindung, maupun kelengkapan ritual." },
+      { no: 32, materi: "Kerajinan Perhiasan", indikator: "Jenis cara pembuatan perhiasan", jawaban: "Perhiasan dapat dibuat secara tradisional/manual (handmade dengan tangan dan alat sederhana seperti meronce, ukir, lilit kawat) maupun secara modern/masinal (casting/cetak pabrik dan pemotongan laser)." },
+      { no: 33, materi: "Kerajinan Perhiasan", indikator: "Bentuk-bentuk anting (teardrop, hoop, stud, slave)", jawaban: "• Stud: anting tusuk kecil menempel langsung di daun telinga.\n• Hoop: anting berbentuk lingkaran/cincin melingkar.\n• Teardrop: anting menggantung berbentuk tetesan air mata.\n• Slave: anting yang terhubung dengan rantai halus menuju jepitan di bagian atas telinga." },
+      { no: 34, materi: "Kerajinan Perhiasan", indikator: "Teknik kerajinan perhiasan pada salah satu suku di Indonesia", jawaban: "Suku Dayak (Kalimantan) terkenal dengan teknik meronce manik-manik warna-warni; Suku Toraja & Bugis-Makassar terkenal dengan teknik filigree (kerawang perak/emas); Suku Papua menggunakan teknik anyam serat alam & ukir kerang." },
+      { no: 35, materi: "Kerajinan Perhiasan", indikator: "Macam-macam bahan perhiasan logam dan non-logam", jawaban: "• Bahan Logam: emas, perak, platina, tembaga, kuningan, monel, titanium.\n• Bahan Non-Logam: mutiara, batu permata/akik, kayu, kulit kerang, resin, manik kaca, dan kain/benang." },
+      { no: 36, materi: "Kerajinan Perhiasan", indikator: "Menentukan teknik yang digunakan dari gambar perhiasan", jawaban: "Jika gambar menunjukkan lilitan kawat artistik mengikat batu, tekniknya Wire Wrapping. Jika menunjukkan susunan manik pada tali, tekniknya Meronce. Jika simpul tali, tekniknya Makrame." },
+      { no: 37, materi: "Kerajinan Perhiasan", indikator: "Sejarah berlian Koh-i-Noor", jawaban: "Koh-i-Noor ('Gunung Cahaya') adalah salah satu berlian potong terbesar di dunia yang berasal dari tambang Golconda di India kuno, pernah dimiliki berbagai penguasa Mughal, Persia, Sikh, hingga akhirnya menjadi bagian dari Mahkota Kerajaan Inggris." },
+      { no: 38, materi: "Kerajinan Perhiasan", indikator: "Karakteristik bahan berlian", jawaban: "Berlian tersusun dari atom karbon murni dalam struktur kristal isometrik, merupakan mineral alami paling keras di bumi (skala 10 Mohs), memiliki indeks bias cahaya sangat tinggi (kilau cemerlang/fire), dan tahan terhadap goresan." },
+      { no: 39, materi: "Kerajinan Perhiasan", indikator: "Menghubungkan prinsip kerajinan dari pernyataan", jawaban: "Prinsip ergonomis dalam kerajinan perhiasan meliputi: Kenyamanan (comfortable), Keamanan (safety - tidak tajam/menyebabkan alergi), dan Keluwesan (flexibility - mudah dipakai dan dilepas)." },
+      { no: 40, materi: "Kerajinan Perhiasan", indikator: "Memahami bahan dari gambar perhiasan", jawaban: "Identifikasi material dominan pada gambar: misalnya mutiara laut/air tawar, batu giok, kawat tembaga, atau manik-manik kayu." },
+      { no: 41, materi: "Kerajinan Perhiasan", indikator: "Memahami teknik dari gambar kerajinan", jawaban: "Perhatikan sambungan dan pola konstruksinya: anyaman, pilinan kawat, tatahan batu, atau ronce manik." },
+      { no: 42, materi: "Kerajinan Perhiasan", indikator: "Macam-macam perhiasan eksklusif", jawaban: "Perhiasan eksklusif (fine jewelry) dibuat dari logam mulia murni (emas 18K–24K, platina) dipadukan dengan batu permata asli langka (berlian, safir, zamrud, rubi, mutiara laut selatan) dan dibuat secara terbatas/custom." },
+      { no: 43, materi: "Kerajinan Perhiasan", indikator: "Macam-macam perhiasan", jawaban: "Jenis perhiasan berdasarkan letak pemakaiannya: Kepala/Rambut (mahkota, sirkam, tusuk konde), Telinga (anting, giwang), Leher (kalung, liontin), Dada/Baju (bros, peniti hias), Tangan/Jari (gelang, cincin)." },
+      { no: 44, materi: "Kerajinan Perhiasan", indikator: "Tahap pembuatan perhiasan", jawaban: "Langkah sistematis: Membuat sketsa desain → Memilih & mengukur bahan → Membentuk/merangkai komponen utama → Memasang pengait (clasp) → Finishing (pemolesan/pelapisan pelindung)." },
+      { no: 45, materi: "Kerajinan Perhiasan", indikator: "Memahami salah satu jenis perhiasan", jawaban: "Contoh: Bros adalah perhiasan dekoratif yang dirancang untuk disematkan pada pakaian/hijab menggunakan jarum pengait di bagian belakangnya." },
+      { no: 46, materi: "Kerajinan Perhiasan", indikator: "Tahap pembuatan perhiasan lanjutan", jawaban: "Setelah perakitan selesai, dilakukan tahap pengujian kekuatan sambungan (uji tarik ringan pada pengait/kawat) sebelum pengemasan agar tidak mudah putus saat dipakai." },
+      { no: 47, materi: "Kerajinan Perhiasan", indikator: "Macam-macam prinsip pembuatan kerajinan perhiasan", jawaban: "Prinsip perancangan perhiasan: Kegunaan (utility), Kenyamanan (comfortable), Keluwesan (flexibility), Keamanan (safety), dan Keindahan (aesthetics)." },
+      { no: 48, materi: "Kerajinan Perhiasan", indikator: "Memahami prinsip keamanan", jawaban: "Prinsip keamanan (safety) berarti perhiasan tidak boleh memiliki ujung kawat tajam yang melukai kulit, tidak mudah tersangkut pakaian, serta menggunakan bahan yang aman (hipoalergenik/tidak beracun)." },
+      { no: 49, materi: "Kerajinan Perhiasan", indikator: "HOTS: Analisis permasalahan dan solusi pembuatan perhiasan", jawaban: "Contoh kasus: Kawat tembaga mudah kusam/menghitam atau ujung kawat menggores kulit. Solusi: Melapisi kawat dengan cairan anti-tarnish/coating bening serta menekuk/mengikir ujung kawat ke arah dalam menggunakan tang pembulat." },
+      { no: 50, materi: "Kerajinan Perhiasan", indikator: "HOTS: Analisis permasalahan dan solusi kemasan/nilai jual", jawaban: "Contoh kasus: Perhiasan ronce mudah kusut dan kurang menarik minat pembeli. Solusi: Menggunakan kemasan kotak/kartu display khusus yang menahan posisi kalung/gelang agar rapi, dilengkapi label merek dan informasi bahan." }
+    ];
+
+    const inggrisData = [
+      { no: 1, materi: "Recount Text (C1)", indikator: "Menemukan informasi tersurat (tempat yang dikunjungi pada hari pertama)", jawaban: "Cari kata kunci 'first day' atau 'on the first day' di paragraf awal (Orientation/Events 1) untuk menemukan nama tempat yang pertama kali dikunjungi penulis." },
+      { no: 2, materi: "Generic Structure (C2)", indikator: "Mengidentifikasi struktur teks (Reorientation)", jawaban: "Reorientation terletak di paragraf terakhir pada Recount Text. Bagian ini berisi rangkuman pengalaman, kesan pribadi, atau perasaan penulis setelah kejadian berlangsung (misalnya: 'It was an unforgettable experience')." },
+      { no: 3, materi: "Vocabulary in Context (C2)", indikator: "Menentukan makna kata 'unforgettable' sesuai konteks", jawaban: "'Unforgettable' berarti tak terlupakan / sangat berkesan (memorable). Kata dasarnya 'forget' (lupa) + awalan 'un-' (tidak) + akhiran '-able' (dapat)." },
+      { no: 4, materi: "Language Features (C2)", indikator: "Menjelaskan fungsi time connectors", jawaban: "Time connectors (seperti first, then, next, after that, finally) berfungsi untuk menghubungkan kejadian secara berurutan berdasarkan waktu (chronological order) agar alur cerita mudah dipahami." },
+      { no: 5, materi: "Recount Text (C4)", indikator: "Menganalisis pernyataan yang tidak sesuai dengan isi teks", jawaban: "Bandingkan setiap opsi jawaban (A, B, C, D) dengan fakta di dalam teks. Perhatikan kata negatif (not, never) atau perubahan waktu/tempat yang bertentangan dengan bacaan." },
+      { no: 6, materi: "Personal Experience (C1)", indikator: "Menemukan informasi tersurat (kegiatan yang diminta ayah penulis)", jawaban: "Pindai teks untuk menemukan kata 'father' atau 'dad' lalu baca kata kerja setelahnya (misal: 'My father asked me to...')." },
+      { no: 7, materi: "Reference (C2)", indikator: "Menentukan rujukan kata ganti 'they' dalam kalimat", jawaban: "Kata ganti 'they' merujuk pada subjek jamak (lebih dari satu orang/benda) yang disebutkan pada kalimat tepat sebelum kata 'they' muncul." },
+      { no: 8, materi: "Vocabulary in Context (C2)", indikator: "Menentukan makna frasa 'dressed up' sesuai konteks", jawaban: "'Dressed up' dalam konteks perayaan/parade berarti mengenakan pakaian khusus, kostum, atau berdandan rapi/meriah (wore special clothes / costumes)." },
+      { no: 9, materi: "Sequence of Events (C3)", indikator: "Menentukan urutan barisan parade berdasarkan teks", jawaban: "Perhatikan penanda urutan seperti 'in front of', 'followed by', 'behind', 'first', dan 'at the end' untuk mengurutkan barisan peserta parade." },
+      { no: 10, materi: "Personal Experience (C4)", indikator: "Menganalisis pernyataan yang tidak sesuai dengan isi teks", jawaban: "Cek detail informasi spesifik seperti jumlah peserta, waktu mulai/selesai, atau perasaan tokoh; pilih pernyataan yang keliru berdasarkan teks." },
+      { no: 11, materi: "Recount Text (C1)", indikator: "Menemukan informasi tersurat (waktu pelaksanaan parade)", jawaban: "Cari keterangan waktu (jam, hari, tanggal, atau bagian hari seperti 'in the morning' / 'at 8 a.m.') yang berkaitan dengan kata 'parade'." },
+      { no: 12, materi: "Recount Text (C2)", indikator: "Mengidentifikasi tujuan komunikatif teks", jawaban: "Tujuan komunikatif (social function) Recount Text adalah 'to retell past events or personal experiences' (menceritakan kembali peristiwa atau pengalaman pribadi di masa lampau)." },
+      { no: 13, materi: "Recount Text (C2)", indikator: "Menjelaskan informasi rinci (kegiatan di pos istirahat)", jawaban: "Temukan kata kunci 'rest post' / 'rest area' dalam teks untuk mengetahui aktivitas yang dilakukan penulis di sana (misalnya minum air, makan siang, berfoto)." },
+      { no: 14, materi: "Sequence of Events (C3)", indikator: "Menentukan peristiwa setelah kejadian tertentu berdasarkan urutan waktu", jawaban: "Temukan kejadian yang ditanyakan dalam soal, lalu baca kalimat berikutnya setelah kata 'then', 'after that', atau 'next'." },
+      { no: 15, materi: "Recount Text (C4)", indikator: "Menganalisis pernyataan yang sesuai dengan isi teks", jawaban: "Pastikan pernyataan yang dipilih benar-benar didukung oleh bukti kalimat eksplisit maupun kesimpulan logis dari paragraf bacaan." },
+      { no: 16, materi: "Imaginative Story (C1)", indikator: "Menemukan informasi tersurat (tujuan gajah masuk hutan)", jawaban: "Cari kata 'elephant' dan 'forest/jungle' beserta kata penghubung tujuan seperti 'to...', 'in order to...', atau 'because...'." },
+      { no: 17, materi: "Characters' Feelings (C2)", indikator: "Menjelaskan perasaan tokoh berdasarkan peristiwa dalam cerita", jawaban: "Identifikasi kata sifat emosi dalam cerita seperti scared/afraid (takut), angry (marah), relieved (lega), happy (senang), atau sad (sedih) sesuai situasi tokoh." },
+      { no: 18, materi: "Characters' Behavior (C2)", indikator: "Menjelaskan perlakuan tokoh lain terhadap tokoh utama", jawaban: "Perhatikan tindakan/kata kerja yang dilakukan tokoh pendukung kepada tokoh utama (misal: membantu/helped, mengejek/mocked, atau melindungi/protected)." },
+      { no: 19, materi: "Sequence of Events (C3)", indikator: "Menghubungkan peristiwa (sebab hewan-hewan berlari)", jawaban: "Gunakan hubungan sebab-akibat (cause and effect): cari peristiwa pemicu yang membuat hewan-hewan panik dan berlari (misalnya kemunculan pemburu atau suara gemuruh)." },
+      { no: 20, materi: "Characters' Traits (C4)", indikator: "Menganalisis sifat tokoh dan alasan tindakannya", jawaban: "Simpulkan karakter tokoh (wise/bijaksana, brave/berani, greedy/serakah, helpful/suka menolong) berdasarkan keputusan yang ia ambil saat menghadapi masalah." },
+      { no: 21, materi: "Imaginative Story (C1)", indikator: "Menemukan informasi tersurat (nama tokoh awan)", jawaban: "Cari huruf kapital nama tokoh yang berkaitan dengan awan ('cloud') pada paragraf Orientation cerita imajinatif tersebut." },
+      { no: 22, materi: "Characters' Feelings (C2)", indikator: "Menjelaskan perasaan tokoh dan alasannya", jawaban: "Gabungkan kondisi perasaan tokoh dengan penyebabnya menggunakan pola: '[Character] felt [adjective] because [reason in the story]'." },
+      { no: 23, materi: "Generic Structure (C2)", indikator: "Mengidentifikasi bagian cerita (Complication)", jawaban: "Complication adalah bagian di mana masalah atau konflik mulai muncul dan memuncak (rising action hingga climax) yang harus dihadapi oleh tokoh cerita." },
+      { no: 24, materi: "Characters' Actions (C4)", indikator: "Menganalisis tindakan tokoh dalam menyelesaikan masalah", jawaban: "Fokus pada bagian Resolution (penyelesaian): analisis langkah cerdas atau pengorbanan apa yang dilakukan tokoh untuk mengakhiri konflik." },
+      { no: 25, materi: "Moral Value (C4)", indikator: "Menyimpulkan pesan moral dan menghubungkannya dengan tindakan tokoh", jawaban: "Pesan moral (moral value) adalah pelajaran hidup yang dipetik dari hasil perbuatan tokoh (contoh: kebaikan akan dibalas kebaikan, keserakahan membawa kerugian)." },
+      { no: 26, materi: "Structure Recount Text (C3)", indikator: "Menjelaskan urutan struktur Recount Text", jawaban: "Urutan struktur Recount Text yang benar adalah:\n1. Orientation (pengenalan tokoh, waktu, tempat)\n2. Events (rangkaian peristiwa secara kronologis)\n3. Reorientation (penutup / kesan penulis)." },
+      { no: 27, materi: "Structure Imaginative Story (C3)", indikator: "Menjelaskan urutan struktur Imaginative Story (Narrative)", jawaban: "Urutan struktur Narrative / Imaginative Story adalah:\n1. Orientation (pengenalan latar & tokoh)\n2. Complication (munculnya konflik/masalah)\n3. Resolution (penyelesaian masalah)\n4. Reorientation / Coda (pesan moral - opsional)." },
+      { no: 28, materi: "Imaginative Story (C3)", indikator: "Menentukan verb yang tepat (Simple Past Tense)", jawaban: "Gunakan Verb 2 (Past Form) karena cerita terjadi di masa lampau. Contoh: go → went, see → saw, walk → walked." },
+      { no: 29, materi: "Imaginative Story (C3)", indikator: "Menentukan verb yang tepat dalam konteks kalimat", jawaban: "Sesuaikan makna kata kerja (Verb 2) dengan subjek dan objek kalimatnya (misal: flew untuk burung/awan, swam untuk ikan)." },
+      { no: 30, materi: "Imaginative Story (C3)", indikator: "Menentukan verb yang tepat (Irregular Verb)", jawaban: "Perhatikan perubahan Irregular Verb (kata kerja tak beraturan): take → took, give → gave, find → found, run → ran." },
+      { no: 31, materi: "Imaginative Story (C3)", indikator: "Menentukan verb yang tepat (Regular Verb)", jawaban: "Perhatikan Regular Verb berakhiran -ed: look → looked, help → helped, decide → decided, try → tried." },
+      { no: 32, materi: "Imaginative Story (C3)", indikator: "Menentukan verb yang tepat setelah 'to' atau modal", jawaban: "Ingat aturan: setelah 'to' (to-infinitive) atau modal past (could, would, did/didn't), kata kerja kembali ke bentuk dasar (Verb 1). Contoh: 'didn't know', 'tried to help'." },
+      { no: 33, materi: "Imaginative Story (C3)", indikator: "Menentukan verb yang tepat (To Be Past)", jawaban: "Gunakan 'was' untuk subjek tunggal (I, he, she, it, the cloud) dan 'were' untuk subjek jamak (you, we, they, the animals)." },
+      { no: 34, materi: "Past Tense (C3)", indikator: "Menentukan verb yang tepat dalam kalimat Past Tense", jawaban: "Rumus kalimat positif Simple Past Tense: Subject + Verb 2 + Object + Adverb of Time (yesterday, last week, ago)." },
+      { no: 35, materi: "Imaginative Story (C3)", indikator: "Menentukan tense yang tepat", jawaban: "Teks cerita imajinatif (Narrative) dan pengalaman masa lalu (Recount) menggunakan Simple Past Tense (dan Past Continuous Tense untuk kejadian yang sedang berlangsung di masa lalu)." },
+      { no: 36, materi: "Imaginative Story (C3)", indikator: "Menentukan time connection yang tepat", jawaban: "Pilih kata penghubung waktu cerita lampau seperti: Once upon a time (pada zaman dahulu), One day (suatu hari), Suddenly (tiba-tiba), Finally (akhirnya)." },
+      { no: 37, materi: "Past Tense (C3)", indikator: "Menentukan kalimat Past Tense yang tepat", jawaban: "Periksa kecocokan rumus:\n(+) S + V2\n(-) S + did not (didn't) + V1\n(?) Did + S + V1 + ?" },
+      { no: 38, materi: "Past Tense (C3)", indikator: "Menentukan verb yang tepat dalam kalimat negatif/tanya Past Tense", jawaban: "Jika sudah ada kata bantu 'did' atau 'didn't', maka kata kerja utamanya wajib menggunakan Verb 1 (bukan Verb 2)." },
+      { no: 39, materi: "Imaginative Story (C3)", indikator: "Menentukan isi Orientation", jawaban: "Bagian Orientation berisi informasi tentang siapa tokohnya (who), di mana kejadiannya (where), dan kapan cerita itu terjadi (when)." },
+      { no: 40, materi: "Imaginative Story (C4)", indikator: "Menyimpulkan moral value dari cerita", jawaban: "Baca bagian akhir cerita (Resolution) dan amati nasib tokoh baik vs tokoh jahat untuk menentukan pesan moral utama yang ingin disampaikan pengarang." }
+    ];
+
+    /* =========================================================================
+       KATA-KATA SAD (BERUBAH LAMBAT & HALUS)
+       ========================================================================= */
+    const sadQuotes = [
+      "“Ada orang yang pura-pura tertawa paling keras di kelas, padahal di kepalanya penuh dengan hal yang tak pernah berani ia ceritakan.”",
+      "“Kadang kita bukan lelah belajar, kita hanya lelah berjuang sendirian tanpa ada satu pun yang bertanya ‘kamu baik-baik saja?’”",
+      "“Waktu terus berjalan, teman datang dan pergi, tapi kenangan bersama mereka yang tulus akan selalu tinggal di sudut ingatan.”",
+      "“Tidak semua yang diam itu baik-baik saja; sebagian hanya memilih menyimpan lukanya agar tidak merepotkan orang lain.”",
+      "“Tetaplah melangkah meski pelan, karena suatu hari nanti kamu akan berterima kasih pada dirimu yang tidak menyerah hari ini.”"
+    ];
+
+    let currentSubject = 'prakarya';
+    let currentSadIndex = 0;
+    let sadInterval = null;
+    let loadingTimerInterval = null;
+    let isPanelOpen = false;
+    let currentSongIndex = 1;
+
+    /* =========================================================================
+       INISIALISASI DAFTAR 15 LAGU LOKAL (lagu.mp3, lagu2.mp3 ... lagu15.mp3)
+       ========================================================================= */
+    function initSongButtons() {
+      const grid = document.getElementById('song-buttons-grid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 15; i++) {
+        const fileName = i === 1 ? 'lagu.mp3' : `lagu${i}.mp3`;
+        const btn = document.createElement('button');
+        btn.id = `song-btn-${i}`;
+        btn.onclick = () => selectSong(i);
+        btn.className = `py-2 px-2 rounded-xl text-[11px] font-semibold border transition flex flex-col items-center justify-center cursor-pointer ${
+          i === 1 
+            ? 'bg-sky-500/35 border-sky-400 text-white shadow-sm' 
+            : 'bg-white/5 border-white/10 hover:bg-white/15'
+        }`;
+        btn.innerHTML = `<span>Lagu ${i}</span><span class="text-[9px] opacity-65 font-normal">${fileName}</span>`;
+        grid.appendChild(btn);
+      }
+    }
+
+    function selectSong(index) {
+      currentSongIndex = index;
+      const fileName = index === 1 ? 'lagu.mp3' : `lagu${index}.mp3`;
+      const audio = document.getElementById('bg-music');
+      audio.src = fileName;
+      audio.loop = true;
+      audio.play().catch(() => {});
+
+      document.getElementById('current-song-badge').textContent = `Aktif: Lagu ${index} (${fileName})`;
+
+      for (let i = 1; i <= 15; i++) {
+        const btn = document.getElementById(`song-btn-${i}`);
+        if (btn) {
+          if (i === index) {
+            btn.className = 'py-2 px-2 rounded-xl text-[11px] font-semibold border transition flex flex-col items-center justify-center cursor-pointer bg-sky-500/35 border-sky-400 text-white shadow-sm';
+          } else {
+            btn.className = 'py-2 px-2 rounded-xl text-[11px] font-semibold border transition flex flex-col items-center justify-center cursor-pointer bg-white/5 border-white/10 hover:bg-white/15';
+          }
+        }
+      }
+    }
+
+    /* Pastikan lagu tidak pernah berhenti jika terjeda oleh sistem */
+    const bgMusicEl = document.getElementById('bg-music');
+    bgMusicEl.addEventListener('pause', () => {
+      if (!document.getElementById('screen-sad').classList.contains('hidden') || 
+          !document.getElementById('screen-answers').classList.contains('hidden')) {
+        bgMusicEl.play().catch(() => {});
+      }
+    });
+
+    /* =========================================================================
+       KONTROL PANEL ATAS (COLLAPSIBLE)
+       ========================================================================= */
+    function toggleControlPanel() {
+      isPanelOpen = !isPanelOpen;
+      const body = document.getElementById('control-panel-body');
+      const label = document.getElementById('toggle-control-label');
+      const chevron = document.getElementById('toggle-chevron');
+
+      if (isPanelOpen) {
+        body.classList.remove('hidden');
+        label.textContent = 'Tutup Kontrol';
+        chevron.style.transform = 'rotate(180deg)';
+      } else {
+        body.classList.add('hidden');
+        label.textContent = 'Buka Kontrol Lagu & Cuaca';
+        chevron.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    /* =========================================================================
+       MODE TEMA (GELAP / TERANG) & EFEK CUACA (HUJAN + PETIR / CERAH)
+       ========================================================================= */
+    function setThemeMode(mode) {
+      const body = document.body;
+      const btnDark = document.getElementById('btn-mode-dark');
+      const btnLight = document.getElementById('btn-mode-light');
+
+      if (mode === 'dark') {
+        body.classList.remove('mode-light');
+        body.classList.add('mode-dark');
+        document.documentElement.classList.add('dark');
+        btnDark.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-sky-500/35 border border-sky-400/60 text-white shadow-sm transition';
+        btnLight.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-white/10 border border-white/15 hover:bg-white/20 transition';
+      } else {
+        body.classList.remove('mode-dark');
+        body.classList.add('mode-light');
+        document.documentElement.classList.remove('dark');
+        btnLight.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-amber-400/40 border border-amber-500/60 text-slate-900 shadow-sm transition';
+        btnDark.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-slate-900/10 border border-slate-900/15 hover:bg-slate-900/20 transition';
+      }
+    }
+
+    let isRaining = false;
+    let rainDrops = [];
+    let lightningTimeout = null;
+
+    function setWeather(weather) {
+      const body = document.body;
+      const btnRain = document.getElementById('btn-weather-rain');
+      const btnSunny = document.getElementById('btn-weather-sunny');
+
+      if (weather === 'rain') {
+        isRaining = true;
+        body.classList.remove('weather-sunny');
+        body.classList.add('weather-rain');
+        btnRain.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-indigo-500/40 border border-indigo-400/60 text-white shadow-sm transition';
+        btnSunny.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-white/10 border border-white/15 hover:bg-white/20 transition';
+        startLightningLoop();
+      } else {
+        isRaining = false;
+        body.classList.remove('weather-rain');
+        body.classList.add('weather-sunny');
+        btnSunny.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-amber-500/35 border border-amber-400/60 shadow-sm transition';
+        btnRain.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-white/10 border border-white/15 hover:bg-white/20 transition';
+        if (lightningTimeout) clearTimeout(lightningTimeout);
+      }
+    }
+
+    function triggerLightning() {
+      if (!isRaining) return;
+      const flash = document.getElementById('lightning-flash');
+      flash.style.opacity = '0.85';
+      setTimeout(() => { flash.style.opacity = '0.1'; }, 70);
+      setTimeout(() => { flash.style.opacity = '0.65'; }, 130);
+      setTimeout(() => { flash.style.opacity = '0'; }, 240);
+    }
+
+    function startLightningLoop() {
+      if (lightningTimeout) clearTimeout(lightningTimeout);
+      const nextFlash = 3500 + Math.random() * 5500;
+      lightningTimeout = setTimeout(() => {
+        triggerLightning();
+        startLightningLoop();
+      }, nextFlash);
+    }
+
+    /* Animasi Canvas Hujan Realistis */
+    function initWeatherCanvas() {
+      const canvas = document.getElementById('weather-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < 160; i++) {
+        rainDrops.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          len: 14 + Math.random() * 20,
+          speed: 11 + Math.random() * 10,
+          opacity: 0.25 + Math.random() * 0.45
+        });
+      }
+
+      function animateRain() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (isRaining) {
+          ctx.lineWidth = 1.3;
+          ctx.lineCap = 'round';
+          for (let drop of rainDrops) {
+            ctx.strokeStyle = `rgba(186, 230, 253, ${drop.opacity})`;
+            ctx.beginPath();
+            ctx.moveTo(drop.x, drop.y);
+            ctx.lineTo(drop.x - 2.5, drop.y + drop.len);
+            ctx.stroke();
+
+            drop.y += drop.speed;
+            drop.x -= 1.8;
+            if (drop.y > canvas.height) {
+              drop.y = -20;
+              drop.x = Math.random() * canvas.width;
+            }
+            if (drop.x < 0) drop.x = canvas.width;
+          }
+        }
+        requestAnimationFrame(animateRain);
+      }
+      animateRain();
+    }
+
+    /* =========================================================================
+       SISTEM PASSWORD & FULLSCREEN
+       ========================================================================= */
+    function openPasswordModal() {
+      document.getElementById('password-modal').classList.remove('hidden');
+      document.getElementById('password-error').classList.add('hidden');
+      const input = document.getElementById('password-input');
+      input.value = '';
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closePasswordModal() {
+      document.getElementById('password-modal').classList.add('hidden');
+    }
+
+    function verifyPassword(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('password-input').value.trim();
+      const errorBox = document.getElementById('password-error');
+      const modalBox = document.getElementById('password-box');
+
+      if (inputVal === 'CACING KEJEPIT') {
+        // 1. Masuk ke mode Fullscreen
+        const docEl = document.documentElement;
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+
+        // 2. Tutup menu utama & modal, lalu jalankan Loading Video 30 Detik
+        document.getElementById('password-modal').classList.add('hidden');
+        document.getElementById('screen-main').classList.add('hidden');
+        startVideoLoadingPhase();
+      } else {
+        // Password salah: tampilkan pesan khusus dan getarkan kotak
+        errorBox.classList.remove('hidden');
+        modalBox.classList.remove('animate-shake');
+        void modalBox.offsetWidth; // trigger reflow
+        modalBox.classList.add('animate-shake');
+      }
+    }
+
+    /* =========================================================================
+       FASE LOADING VIDEO 30 DETIK (intro.mp4 BERSUARA)
+       ========================================================================= */
+    function startVideoLoadingPhase() {
+      const loadingScreen = document.getElementById('screen-loading');
+      const video = document.getElementById('intro-video');
+      const timerText = document.getElementById('loading-timer-text');
+      const after8sBox = document.getElementById('loading-after-8s');
+
+      loadingScreen.classList.remove('hidden');
+      after8sBox.classList.add('hidden');
+
+      // Putar video lokal intro.mp4 dengan suara aktif
+      video.muted = false;
+      video.volume = 1.0;
+      video.currentTime = 0;
+      video.play().catch(() => {
+        // Fallback jika browser memblokir autoplay bersuara
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+
+      let remaining = 30;
+      let elapsed = 0;
+      timerText.textContent = `${remaining} detik`;
+
+      loadingTimerInterval = setInterval(() => {
+        remaining--;
+        elapsed++;
+        timerText.textContent = `${Math.max(0, remaining)} detik`;
+
+        // Setelah 8 detik berjalan, munculkan tulisan "memuat web" & tombol Skip
+        if (elapsed >= 8) {
+          after8sBox.classList.remove('hidden');
+        }
+
+        // Selesai 30 detik otomatis masuk ke kata-kata sad
+        if (remaining <= 0) {
+          finishLoadingPhase();
+        }
+      }, 1000);
+    }
+
+    function finishLoadingPhase() {
+      if (loadingTimerInterval) {
+        clearInterval(loadingTimerInterval);
+        loadingTimerInterval = null;
+      }
+
+      const video = document.getElementById('intro-video');
+      video.pause();
+
+      const loadingScreen = document.getElementById('screen-loading');
+      loadingScreen.classList.add('hidden');
+
+      // Masuk ke layar Kata-Kata Sad dengan animasi masuk
+      startSadQuotesPhase();
+    }
+
+    /* =========================================================================
+       FASE KATA-KATA SAD (BERUBAH LAMBAT + PUTAR lagu.mp3 TERUS-MENERUS)
+       ========================================================================= */
+    function startSadQuotesPhase() {
+      const sadScreen = document.getElementById('screen-sad');
+      const topControls = document.getElementById('top-control-wrapper');
+      const audio = document.getElementById('bg-music');
+
+      sadScreen.classList.remove('hidden');
+      sadScreen.classList.add('cinematic-enter');
+      topControls.classList.remove('hidden');
+
+      // Putar lagu.mp3 otomatis dan terus berulang
+      audio.src = 'lagu.mp3';
+      audio.loop = true;
+      audio.play().catch(() => {});
+
+      renderSadDots();
+      currentSadIndex = 0;
+      updateSadQuoteDisplay(0);
+
+      // Pergantian lambat setiap 8 detik
+      sadInterval = setInterval(() => {
+        if (currentSadIndex < sadQuotes.length - 1) {
+          currentSadIndex++;
+          changeSadQuoteSlowly(currentSadIndex);
+        } else {
+          // Setelah semua kata-kata sad selesai, masuk ke halaman jawaban secara cinematic
+          enterAnswersCinematic();
+        }
+      }, 8000);
+    }
+
+    function renderSadDots() {
+      const dotsContainer = document.getElementById('sad-dots');
+      dotsContainer.innerHTML = '';
+      sadQuotes.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.id = `sad-dot-${idx}`;
+        dot.className = `h-1.5 rounded-full transition-all duration-700 ${
+          idx === 0 ? 'w-7 bg-sky-400' : 'w-2 bg-white/25'
+        }`;
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function updateSadQuoteDisplay(idx) {
+      const display = document.getElementById('sad-quote-display');
+      display.textContent = sadQuotes[idx];
+      sadQuotes.forEach((_, i) => {
+        const dot = document.getElementById(`sad-dot-${i}`);
+        if (dot) {
+          dot.className = `h-1.5 rounded-full transition-all duration-700 ${
+            i === idx ? 'w-7 bg-sky-400' : 'w-2 bg-white/25'
+          }`;
+        }
+      });
+    }
+
+    function changeSadQuoteSlowly(nextIdx) {
+      const display = document.getElementById('sad-quote-display');
+      display.classList.remove('sad-quote-visible');
+      display.classList.add('sad-quote-hidden');
+
+      setTimeout(() => {
+        updateSadQuoteDisplay(nextIdx);
+        display.classList.remove('sad-quote-hidden');
+        display.classList.add('sad-quote-visible');
+      }, 1800);
+    }
+
+    /* =========================================================================
+       FASE HALAMAN JAWABAN (ANIMASI ELEGAN CINEMATIC)
+       ========================================================================= */
+    function enterAnswersCinematic() {
+      if (sadInterval) {
+        clearInterval(sadInterval);
+        sadInterval = null;
+      }
+
+      // Pastikan lagu tetap berputar
+      const audio = document.getElementById('bg-music');
+      audio.play().catch(() => {});
+
+      document.getElementById('screen-sad').classList.add('hidden');
+      const answerScreen = document.getElementById('screen-answers');
+      answerScreen.classList.remove('hidden');
+      answerScreen.classList.add('cinematic-enter');
+
+      renderQuestions();
+    }
+
+    function switchSubject(subject) {
+      currentSubject = subject;
+      const tabPrakarya = document.getElementById('tab-prakarya');
+      const tabInggris = document.getElementById('tab-inggris');
+
+      if (subject === 'prakarya') {
+        tabPrakarya.className = 'liquid-btn-primary px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white flex items-center gap-2 cursor-pointer';
+        tabInggris.className = 'liquid-glass px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-white/15 cursor-pointer';
+      } else {
+        tabInggris.className = 'liquid-btn-primary px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white flex items-center gap-2 cursor-pointer';
+        tabPrakarya.className = 'liquid-glass px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-white/15 cursor-pointer';
+      }
+
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const dataset = currentSubject === 'prakarya' ? prakaryaData : inggrisData;
+
+      const filtered = dataset.filter(item => 
+        String(item.no).includes(query) ||
+        item.materi.toLowerCase().includes(query) ||
+        item.indikator.toLowerCase().includes(query) ||
+        item.jawaban.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full liquid-glass rounded-3xl p-8 text-center opacity-80">
+            <p class="text-sm font-medium">Tidak ditemukan nomor atau materi yang cocok dengan pencarian "${query}".</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <article class="liquid-glass-card rounded-[1.75rem] p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-sky-500/25 border border-sky-400/40 text-sky-300 dark:text-sky-200">
+                Soal No. ${item.no}
+              </span>
+              <span class="text-[11px] font-medium opacity-70 truncate max-w-[65%]">
+                ${item.materi}
+              </span>
+            </div>
+
+            <h3 class="text-sm sm:text-base font-bold leading-snug mb-3">
+              ${item.indikator}
+            </h3>
+          </div>
+
+          <div class="mt-2 pt-3 border-t border-white/10">
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-emerald-400 mb-1">
+              Panduan Jawaban:
+            </p>
+            <p class="text-xs sm:text-sm opacity-90 leading-relaxed whitespace-pre-line">
+              ${item.jawaban}
+            </p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* Jalankan inisialisasi saat halaman dimuat */
+    window.addEventListener('DOMContentLoaded', () => {
+      initSongButtons();
+      initWeatherCanvas();
+    });
+  </script>
+</body>
+</html>
